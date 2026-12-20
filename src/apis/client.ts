@@ -61,7 +61,7 @@ class DNSPodClient {
     const status: { code: string, message: string } = body.status;
 
     console.log(`wm-ddns request url: ${requestParams.uri}`)
-    console.log(`wm-ddns request form: ${JSON.stringify(requestData)}`);
+    console.log(`wm-ddns request form: ${JSON.stringify({ ...requestData, login_token: '***' })}`);
     console.log(`wm-ddns request response body: ${JSON.stringify(body)}` + "\n\n\n")
     
     if (status.code !== '1') {
