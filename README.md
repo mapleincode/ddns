@@ -1,6 +1,51 @@
 简单的 DNS 修改 Record 的包。 [https://DNSpod.cn](https://DNSpod.cn)。支持 callback & Promise & async/await。
 
-## 用法
+> 本仓库为 wm-ddns 的修复维护仓库，与主仓库同步（含请求日志脱敏等安全修复）。
+
+## 版本说明（3.x）
+
+当前版本为 TypeScript 重写的 3.x，入口为 `target/index.js`（`npm run build` 由 `src/` 编译产出），导出 `DnsPod` / `DnsPodDomain` / `DnsPodRecord`，接口全部为 Promise/async-await 风格。下文「用法」及之后的 callback 风格 API 文档对应 2.x 旧版接口，仅作参考保留。
+
+### 3.x 快速开始
+
+```javascript
+const { DnsPod } = require('wm-ddns');
+
+// 使用 DNSPod API Token 鉴权（推荐，不要用账户密码）
+const dns = DnsPod.auth(loginId, loginToken);
+
+async function main () {
+  const domain = dns.domain('example.com');
+  await domain.sync();          // 同步域名信息
+  await domain.syncRecords();   // 同步解析记录
+
+  // 将指定子域名记录更新为本地公网 IP（DDNS）
+  await domain.ddns('name', 'home');
+
+  // 其他：createRecord / queryRecordByName / updateRecord / deleteRecord / setRemark / setStatus
+}
+
+main();
+```
+
+公网 IP 默认通过 HTTPS（icanhazip.com）获取，可用 `dns.setGetIpFunction(fn)` 自定义。
+
+### 构建与测试
+
+```bash
+npm install
+npm run build   # tsc 编译 src/ -> target/
+```
+
+`src/test.ts` 为接口联调脚本，凭据从 `src/test/account.json` 读取：复制 `src/test/account.json.default` 为 `account.json` 并填入自己的 `loginId` / `loginToken` / `domain`。`account.json` 已被 .gitignore 忽略，**严禁提交真实凭据**。
+
+### 安全注意事项
+
+- 请求日志中的 `login_token` 已做脱敏（打印为 `***`），避免凭据泄露到日志；请勿自行改回明文打印。
+- 推荐使用 DNSPod API Token（loginId + loginToken）鉴权，token 仅在申请成功时显示一次，妥善保管。
+- 任何真实账号、密码、token 只放在未跟踪的本地文件（如 `src/test/account.json`）中，不要写入被跟踪文件或提交到仓库。
+
+## 用法（2.x 旧版接口）
 
 ```
 const DDNS = require('wm-ddns');
